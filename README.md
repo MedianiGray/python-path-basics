@@ -67,3 +67,19 @@ print((BASE / "data" / "sample.txt").read_text(encoding="utf-8"))
 
 在 `/home/student/pythonProject/demo_paths.py` 下跑，行为与 Windows 完全一致；
 换成 `open("/home/student/pythonProject/data/sample.txt")` 就又退化成「写死绝对路径」，换机器照样炸。
+
+---
+
+## 什么算不合格
+
+线上地址：<https://medianigray.github.io/python-path-basics/>。自检：`python3 check.py`（`--offline` 只跑不依赖网络的断言，退出码 0 才算过）。
+
+以下任一条不成立，这个作品就不算合格：
+
+1. 首页不是空壳（> 8 KB），引用的本地资源在仓内都真实存在
+2. config.json 的姓名/专业/实训室三项可解析且齐全
+3. 讲稿与发布脚本（tools/publish.py）在仓——「发布」这件事本身可复跑
+4. 线上首页可达，title 可取
+
+GitHub Actions 每日 06:00（北京时间）与每次 push 自动跑一遍；失败即红，不靠人记得去点。
+闸的判据凡被证伪过，改法与理由都留在 `check.py` 顶部的注释里，不悄悄放宽。

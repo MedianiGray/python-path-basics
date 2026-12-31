@@ -1,0 +1,16 @@
+name: selfcheck
+on:
+  push:
+  schedule:
+    - cron: "0 22 * * *"   # 每日 06:00（北京时间）
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 自检（什么算不合格写在 check.py 顶部）
+        run: python3 check.py
