@@ -121,6 +121,29 @@ def water():
         bad("水位层：缺 tools/publish.py（发布动作本身无脚本可复跑）")
     else:
         ok("水位层：发布脚本在仓")
+    # 水位层新增（2027-01-02）：每页都要有独立地址，且入口页真链到它。
+    # 判据的不是"文件在不在"，是"能不能被单独发出去"——内容藏在一个地址里靠 JS 切页，
+    # 等于同学问你"第 2 页发我"，你只能回一句"自己翻"。这是 daometa docs/250 的实操落点。
+    pages = ['1-concept.html', '2-proof.html']
+    pages_miss = [p for p in pages if not os.path.exists(os.path.join(ROOT, p))]
+    if pages_miss:
+        bad("水位层：缺独立页 " + ','.join(pages_miss) + "（每页必须能单独发链接）")
+    else:
+        unlinked = [p for p in pages if ('"%s"' % p) not in idx and ("'%s'" % p) not in idx
+                    and ('./' + p) not in idx and p not in idx]
+        if unlinked:
+            bad("水位层：入口页没链到 " + ','.join(unlinked) + "（文件在、没入口＝发不出去）")
+        else:
+            ok("水位层：两页各有独立地址，入口页逐个链到")
+        # 独立页不许再靠"切页脚本"藏内容：一个地址里只能有一页内容
+        for p in pages:
+            t = read_local(p) or ''
+            if 'class="slide on"' in t or "class='slide on'" in t:
+                bad("水位层：%s 里还留着切页用的 .slide.on（内容仍藏在同一地址里）" % p)
+            elif t and ('<section class="slide"' not in t):
+                bad("水位层：%s 缺内容容器（生成模板坏了）" % p)
+            else:
+                ok("水位层：%s 是单页内容，无切页残留" % p)
     refs = [r for r in re.findall(r'(?:src|href)="([^"]+)"', idx)
             if not r.startswith(('http', 'data:', '#', 'mailto:', '//'))]
     miss = [r for r in refs if not os.path.exists(os.path.join(ROOT, r.split('#')[0]))]
